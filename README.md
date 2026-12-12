@@ -54,3 +54,11 @@ The Go core is transport-neutral and exposes `POST /research` for an Agentverse/
 gofmt -w architect cmd/architect
 go test ./...
 ```
+
+
+## Demo
+
+
+
+[https://github.com/user-attachments/assets/69bb582b-72cc-4700-b85b-3ae9ed0fdd20](https://github.com/user-attachments/assets/69bb582b-72cc-4700-b85b-3ae9ed0fdd20)
+
