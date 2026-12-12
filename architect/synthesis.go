@@ -9,6 +9,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"time"
 )
 
 type Synthesizer struct {
@@ -25,7 +26,7 @@ func NewSynthesizer() *Synthesizer {
 	if model == "" {
 		model = "Qwen/Qwen3-30B-A3B"
 	}
-	return &Synthesizer{Client: &http.Client{}, APIKey: os.Getenv("NEBIUS_API_KEY"), BaseURL: strings.TrimRight(base, "/"), Model: model}
+	return &Synthesizer{Client: &http.Client{Timeout: 20 * time.Second}, APIKey: os.Getenv("NEBIUS_API_KEY"), BaseURL: strings.TrimRight(base, "/"), Model: model}
 }
 
 type synthesisData struct {
@@ -39,6 +40,7 @@ func (s *Synthesizer) Build(ctx context.Context, req ResearchRequest, sources []
 	data, live := s.live(ctx, req, sources)
 	if data.ExecutiveVerdict == "" {
 		data = fallback(req, sources)
+		live = false
 	}
 	data = audit(data, len(sources))
 	b := ResearchBrief{Request: req, ExecutiveVerdict: data.ExecutiveVerdict, ComparisonMatrix: data.ComparisonMatrix, KeyTradeoffs: data.KeyTradeoffs, DecisionRules: data.DecisionRules, VerifiedSources: sources, UsedLiveModel: live}
@@ -67,6 +69,9 @@ func (s *Synthesizer) live(ctx context.Context, req ResearchRequest, sources []S
 		return synthesisData{}, false
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return synthesisData{}, false
+	}
 	var result struct {
 		Choices []struct {
 			Message struct {

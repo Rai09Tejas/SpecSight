@@ -79,7 +79,10 @@ func (r *Retriever) search(ctx context.Context, query string, limit int) ([]Sour
 	if endpoint == "" {
 		endpoint = "https://html.duckduckgo.com/html/"
 	}
-	u, _ := url.Parse(endpoint)
+	u, err := url.Parse(endpoint)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return nil, fmt.Errorf("invalid search endpoint: %w", err)
+	}
 	values := u.Query()
 	values.Set("q", query)
 	u.RawQuery = values.Encode()
@@ -98,7 +101,7 @@ func (r *Retriever) search(ctx context.Context, query string, limit int) ([]Sour
 		if parsed, e := url.Parse(href); e != nil || parsed.Scheme == "" {
 			continue
 		}
-		out = append(out, Source{Title: title, URL: href, SourceType: "docs", RetrievedAt: now})
+		out = append(out, Source{Title: title, URL: href, SourceType: "search", RetrievedAt: now})
 	}
 	return out, nil
 }
@@ -140,7 +143,7 @@ func (r *Retriever) request(ctx context.Context, endpoint string, headers map[st
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "merry-shipmas-architect/1.0")
+	req.Header.Set("User-Agent", "specsight/1.0")
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}

@@ -1,14 +1,15 @@
 package main
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/tejasrai/merry-shipmas-architect/architect"
+	"io"
 	"log"
 	"net/http"
 	"os"
 	"strings"
+
+	"github.com/tejasrai/merry-shipmas-architect/architect"
 )
 
 func main() {
@@ -23,9 +24,16 @@ func main() {
 			http.Error(w, "method not allowed", 405)
 			return
 		}
+		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
 		var req architect.ResearchRequest
-		if json.NewDecoder(r.Body).Decode(&req) != nil || len(strings.TrimSpace(req.TopicOrComparison)) < 3 {
+		decoder := json.NewDecoder(r.Body)
+		if decoder.Decode(&req) != nil || len(strings.TrimSpace(req.TopicOrComparison)) < 3 {
 			http.Error(w, "topic_or_comparison must be at least 3 characters", 400)
+			return
+		}
+		var extra interface{}
+		if decoder.Decode(&extra) != io.EOF {
+			http.Error(w, "request body must contain one JSON object", 400)
 			return
 		}
 		brief, err := pipeline.Run(r.Context(), req)
@@ -43,10 +51,10 @@ func main() {
 		}
 		topic := r.URL.Query().Get("topic")
 		if topic == "" {
-			fmt.Fprintln(w, "Merry Shipmas Architect — POST /research with topic_or_comparison")
+			fmt.Fprintln(w, "SpecSight — POST /research with topic_or_comparison")
 			return
 		}
-		brief, err := pipeline.Run(context.Background(), architect.ResearchRequest{TopicOrComparison: topic, Depth: r.URL.Query().Get("depth"), Constraints: r.URL.Query().Get("constraints")})
+		brief, err := pipeline.Run(r.Context(), architect.ResearchRequest{TopicOrComparison: topic, Depth: r.URL.Query().Get("depth"), Constraints: r.URL.Query().Get("constraints")})
 		if err != nil {
 			http.Error(w, err.Error(), 502)
 			return
