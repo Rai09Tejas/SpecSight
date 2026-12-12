@@ -1,0 +1,10 @@
+README.md
+pyproject.toml
+specsight_client/__init__.py
+specsight_client/cli.py
+specsight_client/client.py
+specsight_client.egg-info/PKG-INFO
+specsight_client.egg-info/SOURCES.txt
+specsight_client.egg-info/dependency_links.txt
+specsight_client.egg-info/entry_points.txt
+specsight_client.egg-info/top_level.txt

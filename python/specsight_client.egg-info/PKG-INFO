@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: specsight-client
+Version: 0.1.0
+Summary: Thin Python client for the SpecSight research API
+Requires-Python: >=3.10

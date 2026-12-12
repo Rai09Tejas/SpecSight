@@ -25,6 +25,10 @@ Open `http://localhost:5173`. Vite proxies `/research` and `/health` to the Go s
 
 For the complete user testing flow, see [TESTING.md](./TESTING.md).
 
+## Vercel deployment
+
+The root [vercel.json](./vercel.json) configures Vercel to build the React app from `frontend/`. The Go API is a separate service and must be deployed separately. In Vercel, add `VITE_API_BASE_URL` with the public HTTPS URL of that Go API, then redeploy. Without that variable, the deployed UI can load but research requests will target the Vercel site instead of the API.
+
 Endpoints: `GET /health`, `POST /research`, and `GET /?topic=...` for Markdown. Set `NEBIUS_API_KEY`, `NEBIUS_MODEL`, `GITHUB_TOKEN`, and optionally `NEBIUS_BASE_URL` for live integrations. If credentials or upstreams are unavailable, the service returns an explicit `[UNVERIFIED]` fallback and never invents source URLs.
 
 ## Architecture
