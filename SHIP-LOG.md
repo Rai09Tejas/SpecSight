@@ -26,6 +26,8 @@
 - Agentverse registration helper diagnostics report no errors; registration was not run because it requires the user's private `AGENTVERSE_KEY` and `AGENT_SEED_PHRASE`.
 - Added the `uagents-core` dependency required by the Agentverse registration helper and installed it in the project virtual environment; registration import diagnostics report no errors.
 - Added [python/agent.py](./python/agent.py), a thin Agent Chat Protocol adapter that forwards ASI:One messages to the deployed Go API; installed `uagents` and validated the adapter files with no diagnostics.
+- Added [Dockerfile](./Dockerfile) and [render.yaml](./render.yaml) to prepare the Go API for a public Render deployment behind the Vercel frontend.
+- Added configurable CORS handling for the separate Vercel frontend and Render API deployment.
 - Remaining launch blockers: public deployment, Agentverse/ASI:One bridge, Merry Shipmas telemetry wiring, and a live tester run.
 
 ## Feedback notes
